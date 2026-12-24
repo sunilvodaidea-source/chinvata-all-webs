@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಚಿನ್ನತ</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#000;color:#fff;padding:8px}
+.header,.card{background:#161616;border:2px solid #e53935;border-radius:14px;text-align:center}
+.header{position:relative;padding:22px;min-height:110px;margin-bottom:10px}
+#title{color:red;margin:18px 0 0;cursor:pointer;user-select:none;font-size:34px}
+#topPhoto{position:absolute;top:10px;right:10px;width:70px;height:70px;border-radius:12px;object-fit:cover;border:2px solid #00e676;cursor:pointer;display:block;background:#222}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:22px 10px;min-height:130px}
+.card h2{color:#ffb300;font-size:20px;margin:0 0 18px}
+.open{background:#00c853;color:#fff;border:0;border-radius:999px;padding:11px 34px;font-weight:bold;cursor:pointer}
+#popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;align-items:center;justify-content:center;padding:16px}
+.box{background:#161616;border:2px solid #00e676;border-radius:16px;padding:20px;width:100%;max-width:420px;text-align:center}
+.box h3{color:#00e676;margin:0 0 16px}
+.box input{width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#000;color:#fff;margin:8px 0}
+.box button{width:100%;padding:12px;border:0;border-radius:999px;font-weight:bold;margin:6px 0;cursor:pointer}
+.add{background:#00c853;color:#fff}
+.mega{background:#e53935;color:#fff}
+.close{background:#333;color:#fff}
+@media(max-width:650px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 id="title">ಚಿನ್ನತ</h1>
+  <img id="topPhoto" src="" alt="Photo">
+</div>
+<div class="grid" id="grid"></div>
+
+<div id="popup">
+  <div class="box">
+    <h3>ಫೋಟೋ Link ಹಾಕು</h3>
+    <input type="text" id="photoLink" placeholder="Photo / Mega link ಹಾಕು">
+    <button class="add" id="savePhoto">Save</button>
+    <button class="mega" id="deletePhoto">Delete</button>
+    <button class="close" id="closePopup">ಮುಚ್ಚು</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA1LoaMGvZjaNtzs-QbhIZSKnunNNMiFmk",
+  authDomain: "chinvata-all-webs.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "chinvata-all-webs",
+  storageBucket: "chinvata-all-webs.firebasestorage.app",
+  messagingSenderId:"651366774373",
+  appId: "1:651366774373:web:badedfc2cc040a3184f88c",
+  measurementId: "G-1ZXZE77B9H"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const title = document.getElementById("title");
+let connected = false, user = null;
+
+function paint(){
+  title.style.color = !connected ? "red" : user ? "#ffeb00" : "#00e676";
+}
+onValue(ref(db, ".info/connected"), s => { connected = s.val() === true; paint(); });
+onAuthStateChanged(auth, u => { user = u; paint(); });
+
+title.ondblclick = async () => {
+  if(!connected) return;
+  if(user) await signOut(auth);
+  else await signInWithPopup(auth, new GoogleAuthProvider());
+};
+
+const topPhoto = document.getElementById("topPhoto");
+const popup = document.getElementById("popup");
+const photoLink = document.getElementById("photoLink");
+topPhoto.src = localStorage.getItem("topPhoto") || "";
+
+topPhoto.onclick = () => {
+  photoLink.value = localStorage.getItem("topPhoto") || "";
+  popup.style.display = "flex";
+};
+document.getElementById("closePopup").onclick = () => popup.style.display = "none";
+
+document.getElementById("savePhoto").onclick = () => {
+  const link = photoLink.value.trim();
+  if(!link) return alert("Link ಹಾಕು");
+  topPhoto.src = link;
+  localStorage.setItem("topPhoto", link);
+  popup.style.display = "none";
+};
+
+document.getElementById("deletePhoto").onclick = () => {
+  topPhoto.src = "";
+  photoLink.value = "";
+  localStorage.removeItem("topPhoto");
+  popup.style.display = "none";
+};
+
+const windows = [
+  {name:"ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ", url:"https://ramana-drab.vercel.app/"},
+  {name:"ರಾಬರ್ಟ್ ಆಡಮ್ಸ್", url:""},
+  {name:"ಶ್ರೀ ನುಡಿ", url:""},
+  {name:"ಶ್ರೀ ರಾಮಕೃಷ್ಣ ವಚನ ವೇದ", url:""},
+  {name:"ಶ್ರೀ ಶಾರದಾದೇವಿ - ಜೀವನಗಂಗಾ", url:""},
+  {name:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಪ್ರವಚನಗಳು", url:""},
+  {name:"ಸ್ವಾಮಿ ಪುರುಷೋತ್ತಮಾನಂದರ ಭಜನೆಗಳು", url:""},
+  {name:"ಚಿನ್ನತ ಆಡಿಯೋ ವೆಬ್", url:""},
+  {name:"ವಿಂಡೋ 9", url:""},
+  {name:"ವಿಂಡೋ 10", url:""},
+  {name:"ವಿಂಡೋ 11", url:""},
+  {name:"ವಿಂಡೋ 12", url:""},
+  {name:"ವಿಂಡೋ 13", url:""},
+  {name:"ವಿಂಡೋ 14", url:""},
+  {name:"ವಿಂಡೋ 15", url:""},
+  {name:"ವಿಂಡೋ 16", url:""}
+];
+
+const grid = document.getElementById("grid");
+windows.forEach(({name,url})=>{
+  const card=document.createElement("div");
+  card.className="card";
+  card.innerHTML=`<h2>${name}</h2><button class="open">OPEN ▶</button>`;
+  card.querySelector("button").onclick=()=>{
+    if(!user) return alert("ಮೊದಲು login ಆಗು");
+    if(!url) return alert("ಇನ್ನೂ URL ಹಾಕಿಲ್ಲ");
+    window.open(url,"_blank");
+  };
+  grid.appendChild(card);
+});
+paint();
+</script>
+</body>
+</html>
