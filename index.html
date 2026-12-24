@@ -163,11 +163,26 @@ topPhoto.onclick = () => {
 document.getElementById("closePopup").onclick = () => popup.style.display = "none";
 
 document.getElementById("savePhoto").onclick = async () => {
-  alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
+  const link = photoLink.value.trim();
+
+  if (!link) return alert("Link ಹಾಕು");
+
+  if (!user) {
+    return alert("ಮೊದಲು Login ಆಗಿ");
+  }
+
+  try {
+    await set(photoRef, link);
+
+    localStorage.setItem("topPhoto", link);
+    popup.style.display = "none";
+
+    alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
+  } catch (err) {
+    console.error("Photo Save Error:", err);
+    alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
   }
 };
-
-document.getElementById("deletePhoto").onclick = async () => {
 
 
     alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
