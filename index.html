@@ -177,27 +177,11 @@ document.getElementById("savePhoto").onclick = async () => {
     localStorage.setItem("topPhoto", link);
     popup.style.display = "none";
 
-    alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
-  } catch (err) {
-    console.error("Photo Save Error:", err);
-    alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
+   alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
   }
 };
 
-
-    alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
-  } catch (err) {
-    console.error("Photo Save Error:", err);
-    alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
-  }
-};
-  const link = photoLink.value.trim();
-  if(!link) return alert("Link ಹಾಕು");
-  
-  loadMegaPostPhoto(link, topPhoto);
-  localStorage.setItem("topPhoto", link);
-  popup.style.display = "none";
-};
+document.getElementById("deletePhoto").onclick = async () => {
 
 document.getElementById("deletePhoto").onclick = async () => {
   if (!user) {
