@@ -163,19 +163,12 @@ topPhoto.onclick = () => {
 document.getElementById("closePopup").onclick = () => popup.style.display = "none";
 
 document.getElementById("savePhoto").onclick = async () => {
-  const link = photoLink.value.trim();
-
-  if (!link) return alert("Link ಹಾಕು");
-
-  if (!user) {
-    return alert("ಮೊದಲು Login ಆಗಿ");
+  alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
   }
+};
 
-  try {
-    await set(photoRef, link);
+document.getElementById("deletePhoto").onclick = async () => {
 
-    localStorage.setItem("topPhoto", link);
-    popup.style.display = "none";
 
     alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
   } catch (err) {
