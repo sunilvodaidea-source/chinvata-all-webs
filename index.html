@@ -177,11 +177,13 @@ document.getElementById("savePhoto").onclick = async () => {
     localStorage.setItem("topPhoto", link);
     popup.style.display = "none";
 
-   alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
+    alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
+
+  } catch (err) {
+    console.error("Photo Save Error:", err);
+    alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
   }
 };
-
-document.getElementById("deletePhoto").onclick = async () => {
 
 document.getElementById("deletePhoto").onclick = async () => {
   if (!user) {
@@ -193,12 +195,12 @@ document.getElementById("deletePhoto").onclick = async () => {
 
     topPhoto.removeAttribute("src");
     photoLink.value = "";
-
     localStorage.removeItem("topPhoto");
 
     popup.style.display = "none";
 
     alert("Photo Firebase ನಿಂದ Delete ಆಯಿತು");
+
   } catch (err) {
     console.error("Photo Delete Error:", err);
     alert("Photo Delete ಆಗಲಿಲ್ಲ: " + err.message);
