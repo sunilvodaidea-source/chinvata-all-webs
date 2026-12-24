@@ -50,6 +50,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, onValue }
+  mport { getDatabase, ref, onValue, set, remove }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
@@ -80,11 +81,81 @@ title.ondblclick = async () => {
   if(user) await signOut(auth);
   else await signInWithPopup(auth, new GoogleAuthProvider());
 };
+const megaBlobCache = new Map();
 
+async function loadMegaPostPhoto(megaUrl, imgEl) {
+  if (!megaUrl || !imgEl) return;
+
+  const cleanUrl = megaUrl.trim();
+
+  if (megaBlobCache.has(cleanUrl)) {
+    imgEl.src = megaBlobCache.get(cleanUrl);
+    return;
+  }
+
+  try {
+    if (!cleanUrl.includes("mega.nz")) {
+      imgEl.src = cleanUrl;
+      return;
+    }
+
+    const MegaLib = window.mega ||
+      (window.megajs?.File ? window.megajs : null);
+
+    if (!MegaLib?.File) {
+      throw new Error("megajs ಲೋಡ್ ಆಗಿಲ್ಲ");
+    }
+
+    const file = MegaLib.File.fromURL(cleanUrl);
+
+    await file.loadAttributes();
+
+    const data = await file.downloadBuffer();
+
+    const ext = (file.name || "").split(".").pop().toLowerCase();
+
+    const mimeMap = {
+      png: "image/png",
+      webp: "image/webp",
+      gif: "image/gif",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg"
+    };
+
+    const blob = new Blob([data], {
+      type: mimeMap[ext] || "image/jpeg"
+    });
+
+    const objectUrl = URL.createObjectURL(blob);
+
+    megaBlobCache.set(cleanUrl, objectUrl);
+
+    imgEl.src = objectUrl;
+
+  } catch (err) {
+    console.error("MEGA Error:", err);
+    imgEl.alt = "MEGA ಫೋಟೋ ಲೋಡ್ ಆಗಲಿಲ್ಲ";
+  }
+}
 const topPhoto = document.getElementById("topPhoto");
 const popup = document.getElementById("popup");
 const photoLink = document.getElementById("photoLink");
-topPhoto.src = localStorage.getItem("topPhoto") || "";
+  const photoRef = ref(db, "settings/topPhoto");
+
+onValue(photoRef, (snapshot) => {
+  const link = snapshot.val();
+
+  if (link) {
+    loadMegaPostPhoto(link, topPhoto);
+  } else {
+    topPhoto.removeAttribute("src");
+  }
+});
+const savedPhotoLink = localStorage.getItem("topPhoto");
+
+if (savedPhotoLink) {
+  loadMegaPostPhoto(savedPhotoLink, topPhoto);
+}
 
 topPhoto.onclick = () => {
   photoLink.value = localStorage.getItem("topPhoto") || "";
@@ -92,21 +163,56 @@ topPhoto.onclick = () => {
 };
 document.getElementById("closePopup").onclick = () => popup.style.display = "none";
 
-document.getElementById("savePhoto").onclick = () => {
+document.getElementById("savePhoto").onclick = async () => {
+  const link = photoLink.value.trim();
+
+  if (!link) return alert("Link ಹಾಕು");
+
+  if (!user) {
+    return alert("ಮೊದಲು Login ಆಗಿ");
+  }
+
+  try {
+    await set(photoRef, link);
+
+    localStorage.setItem("topPhoto", link);
+    popup.style.display = "none";
+
+    alert("Photo Firebase ನಲ್ಲಿ Save ಆಯಿತು");
+  } catch (err) {
+    console.error("Photo Save Error:", err);
+    alert("Photo Save ಆಗಲಿಲ್ಲ: " + err.message);
+  }
+};
   const link = photoLink.value.trim();
   if(!link) return alert("Link ಹಾಕು");
-  topPhoto.src = link;
+  
+  loadMegaPostPhoto(link, topPhoto);
   localStorage.setItem("topPhoto", link);
   popup.style.display = "none";
 };
 
-document.getElementById("deletePhoto").onclick = () => {
-  topPhoto.src = "";
-  photoLink.value = "";
-  localStorage.removeItem("topPhoto");
-  popup.style.display = "none";
-};
+document.getElementById("deletePhoto").onclick = async () => {
+  if (!user) {
+    return alert("ಮೊದಲು Login ಆಗಿ");
+  }
 
+  try {
+    await remove(photoRef);
+
+    topPhoto.removeAttribute("src");
+    photoLink.value = "";
+
+    localStorage.removeItem("topPhoto");
+
+    popup.style.display = "none";
+
+    alert("Photo Firebase ನಿಂದ Delete ಆಯಿತು");
+  } catch (err) {
+    console.error("Photo Delete Error:", err);
+    alert("Photo Delete ಆಗಲಿಲ್ಲ: " + err.message);
+  }
+};
 const windows = [
   {name:"ಶ್ರೀ ರಮಣ ಮಹರ್ಷಿ", url:"https://ramana-drab.vercel.app/"},
   {name:"ರಾಬರ್ಟ್ ಆಡಮ್ಸ್", url:""},
