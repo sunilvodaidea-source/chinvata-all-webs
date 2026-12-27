@@ -139,7 +139,7 @@ async function loadMegaPostPhoto(megaUrl, imgEl) {
 const topPhoto = document.getElementById("topPhoto");
 const popup = document.getElementById("popup");
 const photoLink = document.getElementById("photoLink");
-  const photoRef = ref(db, "settings/topPhoto");
+const photoRef = ref(db, "settings/topPhoto");
 
 onValue(photoRef, (snapshot) => {
   const link = snapshot.val();
@@ -157,6 +157,7 @@ if (savedPhotoLink) {
 }
 
 topPhoto.onclick = () => {
+  if (!user) return; // Public ಓದುಗರಿಗೆ edit popup ತೆರೆಯುವುದಿಲ್ಲ
   photoLink.value = localStorage.getItem("topPhoto") || "";
   popup.style.display = "flex";
 };
@@ -231,7 +232,6 @@ windows.forEach(({name,url})=>{
   card.className="card";
   card.innerHTML=`<h2>${name}</h2><button class="open">OPEN ▶</button>`;
   card.querySelector("button").onclick=()=>{
-    if(!user) return alert("ಮೊದಲು login ಆಗು");
     if(!url) return alert("ಇನ್ನೂ URL ಹಾಕಿಲ್ಲ");
     window.open(url,"_blank");
   };
